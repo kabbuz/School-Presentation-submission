@@ -68,7 +68,7 @@ The controls in the bottom corner appear when the mouse moves and fade out again
 site/                    Everything that is published
   index.html             All slides, diagrams and speaker notes
   presenter.html         Presenter view (notes, timer, remote buttons)
-  _headers               Security and cache headers for Cloudflare Pages
+  _headers               Security and cache headers (read by Cloudflare)
   robots.txt             Asks search engines not to index the site
   assets/css/            main.css (presentation), presenter.css
   assets/js/             boot, deck (navigation), scene (network animation),
@@ -79,7 +79,7 @@ scripts/
   serve.mjs              Local server without dependencies
   test.mjs               Browser tests (Playwright)
   make-fallback.mjs      Regenerates assets/img/network.svg
-wrangler.toml            Cloudflare Pages settings (output folder: site)
+wrangler.toml            Cloudflare settings (published folder: site)
 ```
 
 ## Editing the content
@@ -122,41 +122,38 @@ They check:
 
 To save a screenshot of every step, run `SHOTS=test-shots npm test`.
 
-## Deploying to Cloudflare Pages
+## Deploying to Cloudflare
 
-**Not deployed yet.** The site needs only the free Cloudflare Pages plan. It uses no Functions, databases, storage, secrets or environment variables, and it does not touch any other Cloudflare project.
+The site is published as a **Cloudflare Worker with static assets**: Cloudflare serves the `site` folder directly, and no Worker code runs. It fits the free Workers plan. It uses no databases, storage, secrets or environment variables, and it does not touch any other Cloudflare project.
 
-**Visibility.** A `*.pages.dev` address can be opened by anyone who has the link. The headers and `robots.txt` ask search engines not to index it, but that is not access control. To limit access to certain people, turn on Cloudflare Access for the project (the Access policy setting in the Pages project's settings). Check the plan and price before you turn it on.
+`wrangler.toml` holds the settings:
 
-### Option A: connect the GitHub repository (updates automatically on every push)
+- `name` must match the Worker's name in the Cloudflare dashboard (`school-presentation-submission`).
+- `[assets] directory = "./site"` is the folder that is published.
+- `workers_dev = true` serves the site at `https://school-presentation-submission.<your-subdomain>.workers.dev`.
 
-1. In the Cloudflare dashboard, go to **Workers & Pages → Create application** and choose **Pages → Connect to Git**. Menu names can change slightly over time; the point is to create a *Pages* project, not a Worker.
-2. Select this repository and set the production branch to `main`.
-3. Use these build settings:
-   - Framework preset: **None**
-   - Build command: *(leave empty)*
-   - Build output directory: **`site`**
-4. Click **Save and Deploy**. The site appears at `https://<project-name>.pages.dev`.
+**Visibility.** A `workers.dev` address can be opened by anyone who has the link. The headers and `robots.txt` ask search engines not to index it, but that is not access control. To limit access to certain people, turn on Cloudflare Access for the Worker (Worker → Settings → Domains & Routes). Check the plan and price before you turn it on.
 
-`wrangler.toml` already sets the output folder to `site`.
+### Automatic deploys from GitHub (current setup)
 
-### Option B: upload from your computer with Wrangler
+The Worker is connected to this repository with Workers Builds:
+
+- Branch: `main`
+- Build command: *(empty)*
+- Deploy command: `npx wrangler deploy`
+- Root directory: `/`
+
+Every push to `main` publishes the site again. You can follow the builds in the dashboard under **Workers & Pages → school-presentation-submission → Deployments**.
+
+### Deploy from your computer
 
 ```bash
 npx wrangler login
 ```
 
 ```bash
-npx wrangler pages project create ai-agents-presentation --production-branch main
+npx wrangler deploy
 ```
-
-```bash
-npx wrangler pages deploy site --project-name ai-agents-presentation
-```
-
-### Option C: drag and drop
-
-In **Workers & Pages → Create application → Pages**, choose direct upload and upload the `site` folder.
 
 After deploying, open the address, press **F** and go through every slide once. Then open the presenter view with **P**.
 

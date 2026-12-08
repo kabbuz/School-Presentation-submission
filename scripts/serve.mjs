@@ -17,7 +17,7 @@ const TYPES = {
   '.ico': 'image/x-icon'
 };
 
-// Reads site/_headers (Cloudflare Pages format) so local responses carry the
+// Reads site/_headers (Cloudflare format) so local responses carry the
 // same headers as production. Supports exact paths and * wildcards.
 async function loadHeaderRules() {
   const text = await readFile(join(ROOT, '_headers'), 'utf8').catch(() => '');

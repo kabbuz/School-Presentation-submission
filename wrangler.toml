@@ -1,5 +1,10 @@
-# Cloudflare Pages project for the presentation. Static files only: no Worker,
-# no bindings, no secrets. The site is served from the site/ folder.
-name = "ai-agents-presentation"
-pages_build_output_dir = "site"
+# Cloudflare Workers project for the presentation. Workers Builds runs
+# `npx wrangler deploy` on every push to main.
+# Static files only: no Worker script, no bindings, no secrets.
+# The name must match the Worker's name in the Cloudflare dashboard.
+name = "school-presentation-submission"
 compatibility_date = "2026-12-01"
+workers_dev = true
+
+[assets]
+directory = "./site"

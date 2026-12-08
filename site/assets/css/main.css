@@ -829,6 +829,15 @@ html:not(.js) .fallback-bg,
 .refs a:hover { color: var(--phosphor); }
 .refs a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
 
+.credit {
+  margin-top: 44px;
+  padding-left: 84px;
+  font-family: var(--mono);
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  color: var(--mist);
+}
+
 .thanks {
   position: absolute;
   left: 128px;
@@ -1141,6 +1150,8 @@ html:not(.js) .groups,
 .doc-mode .groups,
 html:not(.js) .refs,
 .doc-mode .refs { margin-top: 26px; }
+html:not(.js) .credit,
+.doc-mode .credit { margin-top: 24px; padding-left: 0; font-size: 14px; }
 html:not(.js) .terminal,
 .doc-mode .terminal { width: auto; }
 html:not(.js) .terminal pre,

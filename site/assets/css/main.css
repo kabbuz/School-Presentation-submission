@@ -784,8 +784,14 @@ html:not(.js) .fallback-bg,
 
 /* ---------- 07 Sources ---------- */
 
+.credit {
+  margin-top: 18px;
+  font-size: 24px;
+  color: var(--mist);
+}
+
 .refs {
-  margin-top: 56px;
+  margin-top: 48px;
   max-width: 1560px;
   counter-reset: ref;
 }
@@ -1141,6 +1147,8 @@ html:not(.js) .groups,
 .doc-mode .groups,
 html:not(.js) .refs,
 .doc-mode .refs { margin-top: 26px; }
+html:not(.js) .credit,
+.doc-mode .credit { margin-top: 12px; font-size: 17px; }
 html:not(.js) .terminal,
 .doc-mode .terminal { width: auto; }
 html:not(.js) .terminal pre,

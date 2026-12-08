@@ -145,6 +145,15 @@ async function main() {
     check('fullscreen button works', await page.evaluate(() => !!document.fullscreenElement));
     await page.evaluate(() => document.exitFullscreen());
 
+    const themes = await page.evaluate(() => {
+      const out = [];
+      for (let i = 0; i < 8; i++) { window.AIP.deck.go(i, 0); out.push(document.documentElement.getAttribute('data-theme')); }
+      window.AIP.deck.go(0, 0);
+      return out.join(',');
+    });
+    check('slides 1-4 are violet, slides 5-8 green', themes === 'violet,violet,violet,violet,green,green,green,green', themes);
+    check('the title slide shows the byline', /By Kasper/.test(await page.textContent('#s-title .title-by')));
+
     const links = await page.evaluate(() => [...document.querySelectorAll('.refs a')].map((a) => a.href));
     check('the three source links are exact', JSON.stringify(links) === JSON.stringify(SOURCES), links.join(', '));
 

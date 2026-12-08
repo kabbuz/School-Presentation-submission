@@ -160,13 +160,52 @@
   function makeGlowSprite(size, stops) {
     var c = document.createElement('canvas');
     c.width = c.height = size;
-    var g = c.getContext('2d');
-    var grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-    for (var i = 0; i < stops.length; i++) grad.addColorStop(stops[i][0], stops[i][1]);
-    g.fillStyle = grad;
-    g.fillRect(0, 0, size, size);
+    paintGlowSprite(c, stops);
     return c;
   }
+
+  function paintGlowSprite(c, stops) {
+    var size = c.width, g = c.getContext('2d');
+    var grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    for (var i = 0; i < stops.length; i++) grad.addColorStop(stops[i][0], stops[i][1]);
+    g.clearRect(0, 0, size, size);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, size, size);
+  }
+
+  // ---------- colour themes ----------
+  // Each slide chooses a theme with data-theme ("violet" or "green"). Stops are
+  // [position, r, g, b, alpha] and line up between themes, so a change of theme
+  // blends every colour smoothly (THEME_DUR seconds).
+  var THEME_DUR = 1.8;
+  var THEMES = {
+    violet: {
+      accent: [180, 130, 255],
+      core: [240, 236, 248],
+      glow: [[0, 244, 236, 255, 1], [0.08, 200, 166, 255, 0.95], [0.22, 150, 96, 255, 0.42], [0.5, 180, 130, 255, 0.1], [1, 180, 130, 255, 0]],
+      soft: [[0, 160, 104, 255, 0.5], [0.55, 160, 104, 255, 0.18], [1, 160, 104, 255, 0]]
+    },
+    green: {
+      accent: [0, 200, 120],
+      core: [234, 246, 239],
+      glow: [[0, 225, 255, 238, 1], [0.08, 120, 255, 190, 0.95], [0.22, 0, 214, 130, 0.42], [0.5, 0, 200, 120, 0.1], [1, 0, 200, 120, 0]],
+      soft: [[0, 0, 200, 120, 0.5], [0.55, 0, 200, 120, 0.18], [1, 0, 200, 120, 0]]
+    }
+  };
+
+  function mixRgb(a, b, t) {
+    return [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t)];
+  }
+  function mixStops(a, b, t) {
+    var out = [];
+    for (var i = 0; i < a.length; i++) {
+      var c = mixRgb(a[i].slice(1, 4), b[i].slice(1, 4), t);
+      var al = a[i][4] + (b[i][4] - a[i][4]) * t;
+      out.push([a[i][0], 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + al.toFixed(3) + ')']);
+    }
+    return out;
+  }
+  function rgbCss(c) { return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')'; }
 
   // ---------- step helpers shared with deck.js ----------
   function parseSteps(str) {
@@ -284,13 +323,13 @@
     this.onLowFps = opts.onLowFps || null;
     this.lowFpsReported = false;
 
-    this.glow = makeGlowSprite(128, [
-      [0, 'rgba(225,255,238,1)'], [0.08, 'rgba(120,255,190,0.95)'], [0.22, 'rgba(0,214,130,0.42)'],
-      [0.5, 'rgba(0,200,120,0.1)'], [1, 'rgba(0,200,120,0)']
-    ]);
-    this.soft = makeGlowSprite(128, [
-      [0, 'rgba(0,200,120,0.5)'], [0.55, 'rgba(0,200,120,0.18)'], [1, 'rgba(0,200,120,0)']
-    ]);
+    // colour theme: themeT is 0 for violet and 1 for green; it moves towards themeTarget
+    this.glow = makeGlowSprite(128, []);
+    this.soft = makeGlowSprite(128, []);
+    this.themeT = 1;
+    this.themeTarget = 1;
+    this.themeReady = false;
+    this.applyTheme(1);
     this.redGlow = makeGlowSprite(64, [
       [0, 'rgba(255,220,210,1)'], [0.2, 'rgba(255,107,91,0.6)'], [1, 'rgba(255,107,91,0)']
     ]);
@@ -375,9 +414,25 @@
     this.resize();
   };
 
+  // Repaints the glow sprites and line colours for a blend between the themes.
+  Scene.prototype.applyTheme = function (t) {
+    var A = THEMES.violet, B = THEMES.green;
+    paintGlowSprite(this.glow, mixStops(A.glow, B.glow, t));
+    paintGlowSprite(this.soft, mixStops(A.soft, B.soft, t));
+    this.accent = rgbCss(mixRgb(A.accent, B.accent, t));
+    this.core = rgbCss(mixRgb(A.core, B.core, t));
+  };
+
   // Called by the deck on every slide or step change.
   Scene.prototype.setSlide = function (slideEl, step, isNewSlide) {
     this.step = step;
+    this.themeTarget = slideEl.getAttribute('data-theme') === 'violet' ? 0 : 1;
+    if (!this.themeReady) {
+      // first slide: start in its colours without a transition
+      this.themeReady = true;
+      this.themeT = this.themeTarget;
+      this.applyTheme(this.themeT);
+    }
     var name = slideEl.getAttribute('data-formation') || 'brain';
     var preset = PRESETS[name] || PRESETS.brain;
     if (isNewSlide) {
@@ -461,6 +516,13 @@
     this.presetTime += dt * motion;
     this.intro = Math.min(1, this.intro + dt / 2.2);
     if (this.morph < 1) this.morph = Math.min(1, this.morph + dt / (this.reduced ? 0.01 : this.morphDur));
+    if (this.themeT !== this.themeTarget) {
+      var stepT = this.reduced ? 1 : dt / THEME_DUR;
+      this.themeT = this.themeTarget > this.themeT
+        ? Math.min(this.themeTarget, this.themeT + stepT)
+        : Math.max(this.themeTarget, this.themeT - stepT);
+      this.applyTheme(easeInOut(this.themeT));
+    }
 
     this.mouse.x = damp(this.mouse.x, this.mouse.tx * motion, 1.5, dt);
     this.mouse.y = damp(this.mouse.y, this.mouse.ty * motion, 1.5, dt);
@@ -574,7 +636,7 @@
       : this.preset.alpha;
     var alpha = presetAlpha * intro;
 
-    // key light: a soft emerald bloom behind the formation
+    // key light: a soft bloom in the theme colour behind the formation
     var lcx = ox + this.preset.cx * k, lcy = oy + this.preset.cy * k, lr = 760 * k;
     ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = 0.22 * alpha;
@@ -681,7 +743,7 @@
       }
       if (any) {
         ctx.globalAlpha = clamp(alpha * (0.07 + hi * 0.3), 0, 1);
-        ctx.strokeStyle = '#00c878';
+        ctx.strokeStyle = this.accent;
         ctx.stroke();
       }
     }
@@ -713,12 +775,12 @@
       if (energy > 0.05) {
         ctx.globalAlpha = 0.1 * energy * fade * visA;
         ctx.lineWidth = 9 * k;
-        ctx.strokeStyle = '#00c878';
+        ctx.strokeStyle = this.accent;
         ctx.stroke();
       }
       ctx.globalAlpha = clamp((0.22 + 0.6 * energy) * fade * visA, 0, 1);
       ctx.lineWidth = Math.max(1, 1.8 * k);
-      ctx.strokeStyle = '#00c878';
+      ctx.strokeStyle = this.accent;
       ctx.stroke();
     }
 
@@ -754,10 +816,10 @@
         ctx.drawImage(this.glow, x - g, y - g, g * 2, g * 2);
         ctx.globalCompositeOperation = 'source-over';
         ctx.globalAlpha = v;
-        ctx.fillStyle = '#eaf6ef';
+        ctx.fillStyle = this.core;
         ctx.beginPath(); ctx.arc(x, y, 13 * k, 0, TAU); ctx.fill();
         ctx.globalCompositeOperation = 'lighter';
-        ctx.strokeStyle = '#00c878';
+        ctx.strokeStyle = this.accent;
         ctx.lineWidth = Math.max(1, 2 * k);
         ctx.globalAlpha = (0.55 + 0.4 * act) * v;
         ctx.beginPath(); ctx.arc(x, y, 30 * k, t * 0.9, t * 0.9 + TAU * 0.32); ctx.stroke();
@@ -775,19 +837,19 @@
         ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fill();
         ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = (0.45 + 0.55 * Math.max(act, fl)) * v;
-        ctx.strokeStyle = '#00c878';
+        ctx.strokeStyle = this.accent;
         ctx.lineWidth = Math.max(1, (1.6 + act) * k);
         ctx.beginPath(); ctx.arc(x, y, R, -Math.PI / 2, -Math.PI / 2 + TAU * n.draw); ctx.stroke();
         if (n.kind === 'tool') {
           ctx.globalAlpha = (0.5 + 0.5 * act) * v;
-          ctx.fillStyle = '#00c878';
+          ctx.fillStyle = this.accent;
           ctx.beginPath(); ctx.arc(x, y, 3.5 * k, 0, TAU); ctx.fill();
         }
       } else if (n.kind === 'ring') {
         var rr = n.r * k;
         ctx.globalAlpha = (0.08 + 0.1 * act) * v;
         ctx.lineWidth = 14 * k;
-        ctx.strokeStyle = '#00c878';
+        ctx.strokeStyle = this.accent;
         var a0 = -Math.PI / 2;
         ctx.beginPath(); ctx.arc(x, y, rr, a0, a0 + TAU * n.draw); ctx.stroke();
         ctx.globalAlpha = (0.5 + 0.3 * act * breathe) * v;
@@ -809,7 +871,7 @@
         ctx.drawImage(this.glow, x - gs, y - gs, gs * 2, gs * 2);
         if (n.kind === 'memory' && act > 0.05) {
           ctx.globalAlpha = 0.8 * act * v;
-          ctx.strokeStyle = '#00c878';
+          ctx.strokeStyle = this.accent;
           ctx.lineWidth = Math.max(1, 1.5 * k);
           ctx.beginPath(); ctx.arc(x, y, (18 + 4 * breathe) * k, 0, TAU); ctx.stroke();
         }

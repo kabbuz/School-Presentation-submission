@@ -126,6 +126,8 @@
     });
     current.classList.toggle('has-active', anyActive);
     current.setAttribute('data-step', step);
+    // page colours (controls, progress, fallback) follow the current slide's theme
+    root.setAttribute('data-theme', current.getAttribute('data-theme') || 'green');
 
     // progress: one segment per slide, the current one fills with its steps
     var segs = el.progress.children;

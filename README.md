@@ -90,6 +90,7 @@ All text is in `site/index.html`, one `<section class="slide">` per slide.
 - **Steps:** `data-appear="2"` shows an element from step 2. `data-until="2"` hides it after step 2. `data-active="1,3"` or `data-active="2-4"` highlights it in those steps and dims the other items. The number of steps per slide is worked out from these attributes.
 - **Diagrams:** a `.dnode` is a point on the 1920×1080 stage (`data-x`, `data-y`, `data-kind`, `data-label`), and a `.dedge` connects two nodes (`data-from`, `data-to`, optional `data-bend` and `data-flow`). The glow is drawn on the canvas and the label stays normal HTML text.
 - **Background shape:** `data-formation` on a slide chooses the network formation (`brain`, `helix`, `ring`, `orbit`, `lattice`, `expand`, `drift`).
+- **Colour theme:** `data-theme="violet"` or `data-theme="green"` on a slide. Slides 1–4 are violet and the presentation turns green from slide 5; the network, glows and page colours blend over about two seconds when the theme changes. The colours are defined at the top of `main.css` and in `THEMES` in `scene.js`.
 
 Run the tests after changes.
 

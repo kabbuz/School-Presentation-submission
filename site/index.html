@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>How AI Agents Work</title>
+  <meta name="description" content="An interactive presentation about how AI agents use memory, tools and autonomous decision-making.">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script src="assets/js/boot.js"></script>
+</head>
+<body>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="fallback-bg" aria-hidden="true"></div>
+
+  <p class="rotate-hint" id="rotate-hint">Turn your device sideways for the full presentation.</p>
+
+  <main class="deck" id="deck" aria-roledescription="presentation" aria-label="How AI Agents Work">
+    <div class="stage" id="stage">
+
+      <!-- ============ TITLE ============ -->
+      <section class="slide slide--title" id="s-title" data-formation="brain" data-title="Title" aria-roledescription="slide">
+        <div class="title-card">
+          <h1 class="title-main">
+            <span class="tline"><span>How AI</span></span>
+            <span class="tline"><span>Agents Work</span></span>
+          </h1>
+          <p class="title-sub rv">Memory, Tools &amp; Autonomous Decision-Making</p>
+        </div>
+        <p class="title-hint rv">Press <kbd>F</kbd> for fullscreen and <kbd>&rarr;</kbd> to begin</p>
+
+        <aside class="notes">
+          <p>Hello everyone. Today I am going to talk about AI agents and how they work.</p>
+          <p>I will focus on three things: memory, tools and autonomous decision-making. After that, I will show an example of an agent building a game, and I will finish with the future of AI agents.</p>
+        </aside>
+      </section>
+
+      <!-- ============ 01 INTRODUCTION ============ -->
+      <section class="slide" id="s-intro" data-formation="brain-near" data-title="What Are AI Agents?" aria-roledescription="slide">
+        <header class="chapter rv">
+          <span class="chapter-no">01</span>
+          <h2 class="chapter-title">What Are AI&nbsp;Agents?</h2>
+        </header>
+        <p class="lead rv">An AI agent is an AI that works towards a goal, step by step, on its own.</p>
+
+        <div class="compare">
+          <div class="compare-col" data-appear="1" data-active="1">
+            <h3>Chatbot</h3>
+            <ul>
+              <li>Answers one question</li>
+              <li>Waits for your next message</li>
+              <li>Only gives you text</li>
+            </ul>
+          </div>
+          <div class="compare-col compare-col--agent" data-appear="2" data-active="2">
+            <h3>AI agent</h3>
+            <ul>
+              <li>Gets a goal</li>
+              <li>Plans its own steps</li>
+              <li>Uses tools and checks the results</li>
+            </ul>
+          </div>
+        </div>
+
+        <aside class="notes">
+          <p>Let's start with a simple question: what is an AI agent? An AI agent is an AI that works towards a goal. It does not only answer one question. It decides what to do next, step by step.</p>
+          <p data-step="1">A normal chatbot answers one question at a time. Then it waits for your next message, and it only gives you text.</p>
+          <p data-step="2">An AI agent gets a goal instead of a single question. It plans its own steps, uses tools and checks the results. OpenAI's guide says that agents are "systems that independently accomplish tasks on your behalf". It also says that simple chatbots are not agents.</p>
+        </aside>
+      </section>
+
+      <!-- ============ 02 MEMORY ============ -->
+      <section class="slide" id="s-memory" data-formation="helix" data-title="Memory" aria-roledescription="slide">
+        <header class="chapter rv">
+          <span class="chapter-no">02</span>
+          <h2 class="chapter-title">Memory</h2>
+        </header>
+        <p class="lead rv">Memory lets an agent remember what happened before.</p>
+
+        <dl class="terms rv">
+          <div class="term" data-active="1"><dt>Store</dt><dd>Saves plans, decisions and results</dd></div>
+          <div class="term" data-active="2"><dt>Retrieve</dt><dd>Finds the right memory when it needs it</dd></div>
+          <div class="term" data-active="3"><dt>Continue</dt><dd>Picks up the task where it stopped</dd></div>
+        </dl>
+
+        <p class="aside-note rv">Short&#8209;term memory holds the current task. Long&#8209;term memory is saved for later.</p>
+
+        <div class="diagram" aria-label="Example: an agent remembers a game project">
+          <div class="dnode dnode--hub" data-id="agent" data-x="1000" data-y="560" data-kind="hub" data-active="1,2,3" data-label="b"><span class="dlabel">Agent</span></div>
+
+          <div class="dnode" data-id="q" data-x="1000" data-y="380" data-kind="none" data-appear="2" data-until="2" data-label="c">
+            <span class="dlabel dlabel--quote">&ldquo;What did we change last time?&rdquo;</span>
+          </div>
+
+          <div class="dnode" data-id="m1" data-x="1390" data-y="250" data-kind="memory" data-appear="1" data-label="r"><span class="dlabel"><small>Day 1</small>Plan: a 2D platform game</span></div>
+          <div class="dnode" data-id="m2" data-x="1490" data-y="420" data-kind="memory" data-appear="1" data-label="r"><span class="dlabel"><small>Day 1</small>Goal: three levels</span></div>
+          <div class="dnode" data-id="m3" data-x="1400" data-y="600" data-kind="memory" data-appear="1" data-active="2,3" data-label="r"><span class="dlabel"><small>Day 2</small>Change: add a double jump</span></div>
+          <div class="dnode" data-id="m4" data-x="1500" data-y="780" data-kind="memory" data-appear="1" data-label="r"><span class="dlabel"><small>Day 3</small>Fixed: the jump was too high</span></div>
+
+          <div class="dnode" data-id="s1" data-x="1290" data-y="350" data-kind="slot"></div>
+          <div class="dnode" data-id="s2" data-x="1700" data-y="170" data-kind="slot"></div>
+          <div class="dnode" data-id="s3" data-x="1760" data-y="520" data-kind="slot"></div>
+          <div class="dnode" data-id="s4" data-x="1300" data-y="720" data-kind="slot"></div>
+          <div class="dnode" data-id="s5" data-x="1360" data-y="910" data-kind="slot"></div>
+          <div class="dnode" data-id="s6" data-x="1740" data-y="900" data-kind="slot"></div>
+
+          <div class="dnode" data-id="next" data-x="1000" data-y="860" data-kind="end" data-appear="3" data-active="3" data-label="r"><span class="dlabel"><small>Day 4</small>Next: build level 3 with the double jump</span></div>
+
+          <i class="dedge" data-from="m1" data-to="m2"></i>
+          <i class="dedge" data-from="m2" data-to="m3"></i>
+          <i class="dedge" data-from="m3" data-to="m4"></i>
+          <i class="dedge" data-from="s1" data-to="m1"></i>
+          <i class="dedge" data-from="s2" data-to="m1"></i>
+          <i class="dedge" data-from="m2" data-to="s3"></i>
+          <i class="dedge" data-from="s4" data-to="m3"></i>
+          <i class="dedge" data-from="s4" data-to="s5"></i>
+          <i class="dedge" data-from="m4" data-to="s6"></i>
+          <i class="dedge" data-from="m4" data-to="s5"></i>
+
+          <i class="dedge" data-from="agent" data-to="m1" data-bend="-40" data-appear="1" data-flow="1:fwd"></i>
+          <i class="dedge" data-from="agent" data-to="m2" data-bend="-30" data-appear="1" data-flow="1:fwd"></i>
+          <i class="dedge" data-from="agent" data-to="m3" data-bend="20" data-appear="1" data-flow="1:fwd,2:back" data-active="2"></i>
+          <i class="dedge" data-from="agent" data-to="m4" data-bend="40" data-appear="1" data-flow="1:fwd"></i>
+          <i class="dedge" data-from="agent" data-to="next" data-appear="3" data-flow="3:fwd" data-active="3"></i>
+        </div>
+
+        <aside class="notes">
+          <p>The first important part is memory. Without memory, an agent would forget everything after each step.</p>
+          <p data-step="1">Store: the agent saves important information, for example plans, decisions and results. In this example, the agent is helping with a game project. It saves the plan, the goal and the changes we made.</p>
+          <p data-step="2">Retrieve: when the agent needs information, it searches its memory and finds the right part. Here it asks: what did we change last time? It finds the double jump.</p>
+          <p data-step="3">Continue: because the agent remembers, it can continue the project where it stopped. It does not have to start again. The survey by Zhang and others describes memory with three operations: writing, managing and reading information.</p>
+        </aside>
+      </section>
+
+      <!-- ============ 03 TOOLS ============ -->
+      <section class="slide" id="s-tools" data-formation="ring" data-title="Tools" aria-roledescription="slide">
+        <header class="chapter rv">
+          <span class="chapter-no">03</span>
+          <h2 class="chapter-title">Tools</h2>
+        </header>
+        <p class="lead rv">Tools let an agent take action, not just talk.</p>
+
+        <ol class="seq rv">
+          <li data-active="1">The agent chooses a tool</li>
+          <li data-active="1">The tool does the action</li>
+          <li data-active="1">The agent reads the result</li>
+        </ol>
+
+        <div class="terminal" data-appear="2" data-active="2" aria-label="Example: a game agent at work">
+          <p class="terminal-title">Example: a game agent at work</p>
+          <pre><span class="tl" data-appear="2">&gt; write player.js</span>
+<span class="tl" data-appear="2">&gt; run tests</span>
+<span class="tl tl--bad" data-appear="2">&#10007; The player falls through the floor</span>
+<span class="tl" data-appear="2">&gt; fix the collision check</span>
+<span class="tl" data-appear="2">&gt; run tests</span>
+<span class="tl tl--good" data-appear="2">&#10003; All tests passed</span></pre>
+        </div>
+
+        <div class="diagram" aria-label="An agent connected to four tools">
+          <div class="dnode dnode--hub" data-id="agent" data-x="1250" data-y="520" data-kind="hub" data-active="1,2" data-label="b"><span class="dlabel">Agent</span></div>
+
+          <div class="dnode dnode--tool" data-id="browser" data-x="1250" data-y="230" data-kind="tool" data-active="1" data-label="r">
+            <span class="dlabel"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>Web browser<small>Opens and reads websites</small></span>
+          </div>
+          <div class="dnode dnode--tool" data-id="search" data-x="1540" data-y="520" data-kind="tool" data-active="1" data-label="r">
+            <span class="dlabel"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>Search engine<small>Finds new information</small></span>
+          </div>
+          <div class="dnode dnode--tool" data-id="code" data-x="1250" data-y="810" data-kind="tool" data-active="1,2" data-label="r">
+            <span class="dlabel"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>Programming tools<small>Writes, runs and tests code</small></span>
+          </div>
+          <div class="dnode dnode--tool" data-id="files" data-x="960" data-y="520" data-kind="tool" data-active="1" data-label="b">
+            <span class="dlabel"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>File analysis<small>Reads documents and data</small></span>
+          </div>
+
+          <i class="dedge" data-from="agent" data-to="browser" data-appear="1" data-flow="1:both"></i>
+          <i class="dedge" data-from="agent" data-to="search" data-appear="1" data-flow="1:both"></i>
+          <i class="dedge" data-from="agent" data-to="code" data-appear="1" data-flow="1:both,2:both" data-active="2"></i>
+          <i class="dedge" data-from="agent" data-to="files" data-appear="1" data-flow="1:both"></i>
+        </div>
+
+        <aside class="notes">
+          <p>The second part is tools. A language model on its own can only produce text. Tools let an agent actually do things.</p>
+          <p data-step="1">An agent can use, for example, a web browser, a search engine, programming tools or file analysis. It works like this: the agent chooses a tool, the tool does the action, and the agent reads the result.</p>
+          <p data-step="2">Here is an example from game development. The agent writes code, runs the tests, reads the error and fixes the bug. Then it runs the tests again. Anthropic's article explains that code can be checked with automated tests, so a coding agent can use the test results as feedback.</p>
+        </aside>
+      </section>
+
+      <!-- ============ 04 AUTONOMOUS DECISION-MAKING ============ -->
+      <section class="slide slide--wide" id="s-decision" data-formation="orbit" data-title="Autonomous Decision-Making" aria-roledescription="slide">
+        <header class="chapter rv">
+          <span class="chapter-no">04</span>
+          <h2 class="chapter-title">Autonomous Decision&#8209;Making</h2>
+        </header>
+        <p class="lead rv">The agent repeats one simple loop until the goal is reached.</p>
+
+        <div class="diagram diagram--loop" aria-label="The decision loop: goal, planning, action, observation, next decision">
+          <div class="dnode dnode--stage" data-id="goal" data-x="230" data-y="620" data-kind="stage" data-appear="1" data-active="1" data-label="b">
+            <span class="dnum">1</span><span class="dlabel"><b>Goal</b><small>Make the player jump onto the platform</small></span>
+          </div>
+          <div class="dnode dnode--stage" data-id="plan" data-x="590" data-y="620" data-kind="stage" data-appear="2" data-active="2" data-label="b">
+            <span class="dnum">2</span><span class="dlabel"><b>Planning</b><small>Change the jump code</small></span>
+          </div>
+          <div class="dnode dnode--stage" data-id="act" data-x="950" data-y="620" data-kind="stage" data-appear="3" data-active="3" data-label="b">
+            <span class="dnum">3</span><span class="dlabel"><b>Action</b><small>Edit the code and run the game</small></span>
+          </div>
+          <div class="dnode dnode--stage" data-id="obs" data-x="1310" data-y="620" data-kind="stage" data-appear="4" data-active="4" data-label="b">
+            <span class="dnum">4</span><span class="dlabel"><b>Observation</b><small>The jump is still too low</small></span>
+          </div>
+          <div class="dnode dnode--stage" data-id="next" data-x="1670" data-y="620" data-kind="stage" data-appear="5" data-active="5" data-label="b">
+            <span class="dnum">5</span><span class="dlabel"><b>Next decision</b><small>Try a bigger value and test again</small></span>
+          </div>
+
+          <div class="dnode" data-id="again" data-x="1130" data-y="392" data-kind="none" data-appear="6" data-label="c"><span class="dlabel dlabel--flow">Not done yet? Plan again.</span></div>
+          <div class="dnode dnode--end" data-id="done" data-x="1670" data-y="330" data-kind="end" data-appear="6" data-label="t"><span class="dlabel dlabel--flow">Goal reached? Stop.</span></div>
+
+          <i class="dedge" data-from="goal" data-to="plan" data-appear="2" data-flow="2:fwd,6:fwd"></i>
+          <i class="dedge" data-from="plan" data-to="act" data-appear="3" data-flow="3:fwd,6:fwd"></i>
+          <i class="dedge" data-from="act" data-to="obs" data-appear="4" data-flow="4:fwd,6:fwd"></i>
+          <i class="dedge" data-from="obs" data-to="next" data-appear="5" data-flow="5:fwd,6:fwd"></i>
+          <i class="dedge" data-from="next" data-to="plan" data-c="1130,250" data-appear="6" data-flow="6:fwd" data-active="6"></i>
+          <i class="dedge" data-from="next" data-to="done" data-appear="6"></i>
+        </div>
+
+        <aside class="notes">
+          <p>The third part is autonomous decision-making. This means that the agent decides its next step by itself. It does this in a loop.</p>
+          <p data-step="1">Goal: first, the agent gets a goal. In our example: make the player jump onto the platform.</p>
+          <p data-step="2">Planning: the agent plans what to do. It decides to change the jump code.</p>
+          <p data-step="3">Action: it edits the code and runs the game.</p>
+          <p data-step="4">Observation: it looks at the result. The jump is still too low.</p>
+          <p data-step="5">Next decision: based on what it saw, it decides what to do next. It will try a bigger value and test again.</p>
+          <p data-step="6">If the goal is not reached, the loop starts again from planning. If the goal is reached, the agent stops. Anthropic's article says that agents need feedback from their environment at each step, and that they often have stopping conditions, for example a maximum number of tries.</p>
+        </aside>
+      </section>
+
+      <!-- ============ 05 REAL-WORLD EXAMPLE ============ -->
+      <section class="slide" id="s-game" data-formation="lattice" data-title="Building a Game with an AI Agent" aria-roledescription="slide">
+        <header class="chapter chapter--compact rv">
+          <span class="chapter-no">05</span>
+          <h2 class="chapter-title">Building a Game with an AI&nbsp;Agent</h2>
+        </header>
+
+        <ol class="seq seq--game rv">
+          <li data-active="1">Get the goal</li>
+          <li data-active="2">Plan the steps</li>
+          <li data-active="3">Write the code</li>
+          <li data-active="4">Test the game</li>
+          <li data-active="5">Find and fix errors</li>
+          <li data-active="6">Repeat until it works</li>
+        </ol>
+
+        <div class="gamebox rv" id="gamebox">
+          <div class="game-window" id="game-window">
+            <canvas id="game-canvas" width="920" height="500" aria-hidden="true"></canvas>
+            <p class="gw-msg gw-msg--idle" data-until="0">Waiting for a goal<span class="caret"></span></p>
+            <p class="gw-msg" data-appear="1" data-until="1"><small>Goal</small>Make a simple platform game</p>
+            <ul class="gw-plan" data-appear="2" data-until="2">
+              <li>Player</li><li>Platforms</li><li>Jump</li><li>Coin</li>
+            </ul>
+            <p class="gw-status gw-status--bad">Test failed</p>
+            <p class="gw-status gw-status--good">Level complete</p>
+          </div>
+          <div class="code-panel" aria-label="The agent's code and test output">
+            <div class="code-lines">
+              <p class="cl" data-appear="1">$ agent start --goal "a simple platform game"</p>
+              <p class="cl cl--dim" data-appear="2">Plan: player, platforms, jump, coin</p>
+              <p class="cl" data-appear="3">const player = createPlayer(60, 380);</p>
+              <p class="cl" data-appear="3">addPlatforms([[40, 420], [380, 340], [640, 260]]);</p>
+              <p class="cl" data-appear="3">onKey("Space", () =&gt; player.jump());</p>
+              <p class="cl" data-appear="3">addCoin(760, 236);</p>
+              <p class="cl" data-appear="4">$ run test</p>
+              <p class="cl cl--bad" data-appear="4">&#10007; The player falls through the platform</p>
+              <p class="cl cl--dim" data-appear="5">Fix: stop the player when it lands on a platform</p>
+              <p class="cl cl--bad" data-appear="5">- player.y += player.speedY;</p>
+              <p class="cl cl--good" data-appear="5">+ player.y = landOn(platforms, player);</p>
+              <p class="cl" data-appear="6">$ run test</p>
+              <p class="cl cl--good" data-appear="6">&#10003; All tests passed</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+          <p>Now let's put everything together in one example: an AI agent building a small game.</p>
+          <p data-step="1">Step one: the agent gets the goal. Make a simple platform game.</p>
+          <p data-step="2">Step two: it plans the steps. It needs a player, platforms, a jump and a coin.</p>
+          <p data-step="3">Step three: it writes the code, and the game appears piece by piece.</p>
+          <p data-step="4">Step four: it tests the game. The test fails, because the player falls through the platform.</p>
+          <p data-step="5">Step five: it finds the error and fixes it. The player should stop when it lands on a platform.</p>
+          <p data-step="6">Step six: it tests again. Now all tests pass and the game works. The agent repeats testing and fixing until the result works. Here you can see all three parts: memory of the plan, tools for coding and testing, and decisions about what to do next.</p>
+        </aside>
+      </section>
+
+      <!-- ============ 06 CONCLUSION ============ -->
+      <section class="slide" id="s-future" data-formation="expand" data-title="The Future of AI Agents" aria-roledescription="slide">
+        <header class="chapter rv">
+          <span class="chapter-no">06</span>
+          <h2 class="chapter-title">The Future of AI&nbsp;Agents</h2>
+        </header>
+
+        <div class="groups">
+          <div class="group" data-appear="1" data-active="1">
+            <h3>Why the three parts matter</h3>
+            <ul class="why">
+              <li><b>Memory</b> keeps the work connected over time</li>
+              <li><b>Tools</b> turn plans into real actions</li>
+              <li><b>Decisions</b> let agents finish longer tasks</li>
+            </ul>
+          </div>
+          <div class="group" data-appear="2" data-active="2">
+            <h3>In the future, agents might</h3>
+            <ul>
+              <li>work on bigger projects</li>
+              <li>work together in teams</li>
+              <li>help people at school, at work and in science</li>
+            </ul>
+          </div>
+          <div class="group group--human" data-appear="3" data-active="3">
+            <h3>Humans still matter</h3>
+            <p>Agents can make mistakes. People set the goals, check the results and make the important decisions.</p>
+          </div>
+        </div>
+
+        <div class="diagram" aria-hidden="true">
+          <div class="dnode" data-id="oversight" data-x="1380" data-y="540" data-kind="ring" data-r="400" data-appear="3" data-active="3" data-label="ring"><span class="dlabel dlabel--flow">Human supervision</span></div>
+        </div>
+
+        <aside class="notes">
+          <p>So, why do these three parts matter?</p>
+          <p data-step="1">Memory keeps the work connected over time. Tools turn plans into real actions. And autonomous decisions let agents finish longer tasks without help at every step.</p>
+          <p data-step="2">In the future, AI agents might work on bigger projects, work together in teams of agents, and help people at school, at work and in science. But this technology is still developing.</p>
+          <p data-step="3">Human supervision is still important. Agents can make mistakes, and small mistakes can grow over many steps. Anthropic's article warns about "compounding errors" and recommends testing and guardrails. OpenAI's guide recommends planning for human intervention, for example before high-risk actions. That is why people should set the goals, check the results and make the important decisions.</p>
+        </aside>
+      </section>
+
+      <!-- ============ 07 SOURCES ============ -->
+      <section class="slide slide--sources" id="s-sources" data-formation="drift" data-title="Sources" aria-roledescription="slide">
+        <header class="chapter rv">
+          <span class="chapter-no">07</span>
+          <h2 class="chapter-title">Sources</h2>
+        </header>
+
+        <ol class="refs rv">
+          <li>
+            <p class="ref-who">Anthropic (2024)</p>
+            <p class="ref-title">Building effective agents</p>
+            <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">anthropic.com/research/building-effective-agents</a>
+          </li>
+          <li>
+            <p class="ref-who">OpenAI (2026)</p>
+            <p class="ref-title">A practical guide to building agents</p>
+            <a href="https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/" target="_blank" rel="noopener noreferrer">openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents</a>
+          </li>
+          <li>
+            <p class="ref-who">Zhang, Z., Bo, X., Ma, C., Li, R., Chen, X., Dai, Q., Zhu, J., Dong, Z. &amp; Wen, J.-R. (2024)</p>
+            <p class="ref-title">A Survey on the Memory Mechanism of Large Language Model based Agents</p>
+            <a href="https://arxiv.org/abs/2404.13501" target="_blank" rel="noopener noreferrer">arxiv.org/abs/2404.13501</a>
+          </li>
+        </ol>
+
+        <p class="thanks" data-appear="1">Thank you. Any questions?</p>
+
+        <aside class="notes">
+          <p>These are the sources I used. Anthropic's article explains what agents are and when they are useful. OpenAI's guide explains the parts of an agent and how to keep agents safe. The survey by Zhang and others explains how memory works in AI agents.</p>
+          <p data-step="1">Thank you for listening! Do you have any questions?</p>
+        </aside>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Controls: unobtrusive, fade out when idle -->
+  <nav class="controls" id="controls" aria-label="Presentation controls">
+    <div class="progress" id="progress" aria-hidden="true"></div>
+    <div class="controls-row">
+      <p class="counter" id="counter" aria-hidden="true"><span id="counter-now">01</span><span class="counter-sep">/</span><span id="counter-total">08</span></p>
+      <div class="buttons">
+        <button type="button" class="btn" data-cmd="prev" aria-label="Previous" title="Previous (&larr;)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" class="btn" data-cmd="next" aria-label="Next" title="Next (&rarr; or Space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button type="button" class="btn" data-cmd="restart" aria-label="Restart presentation" title="Restart (Home)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
+        <button type="button" class="btn" data-cmd="fullscreen" aria-label="Enter fullscreen" title="Fullscreen (F)"><svg class="i-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="i-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
+        <button type="button" class="btn" data-cmd="presenter" aria-label="Open presenter view" title="Presenter view with notes (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4M7 8h6M7 11h10"/></svg></button>
+        <button type="button" class="btn" data-cmd="help" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.3 2.4c-.6.2-.9.7-.9 1.3v.6"/><path d="M12 16.6v.4"/></svg></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="help" id="help" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+    <div class="help-inner">
+      <h2 id="help-title">Keyboard shortcuts</h2>
+      <dl class="keys">
+        <div><dt><kbd>&rarr;</kbd> <kbd>Space</kbd> <kbd>Page Down</kbd></dt><dd>Next step</dd></div>
+        <div><dt><kbd>&larr;</kbd> <kbd>Page Up</kbd></dt><dd>Previous step</dd></div>
+        <div><dt><kbd>Home</kbd> <kbd>R</kbd></dt><dd>Restart from the beginning</dd></div>
+        <div><dt><kbd>End</kbd></dt><dd>Go to the last slide</dd></div>
+        <div><dt><kbd>1</kbd>&ndash;<kbd>8</kbd></dt><dd>Jump to a slide</dd></div>
+        <div><dt><kbd>F</kbd></dt><dd>Fullscreen on or off</dd></div>
+        <div><dt><kbd>Esc</kbd></dt><dd>Leave fullscreen or close this panel</dd></div>
+        <div><dt><kbd>P</kbd></dt><dd>Open the presenter view with notes</dd></div>
+        <div><dt><kbd>B</kbd></dt><dd>Black screen on or off</dd></div>
+        <div><dt><kbd>L</kbd></dt><dd>Light mode for slow computers</dd></div>
+      </dl>
+      <p class="help-tip">Open the presenter view on your laptop screen and show this window on the projector. The audience never sees your notes.</p>
+      <button type="button" class="help-close" data-cmd="help">Close</button>
+    </div>
+  </div>
+
+  <div class="blackout" id="blackout" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <p class="sr-only" id="live" aria-live="polite"></p>
+
+  <script src="assets/js/sync.js" defer></script>
+  <script src="assets/js/scene.js" defer></script>
+  <script src="assets/js/game.js" defer></script>
+  <script src="assets/js/deck.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Presenter view: How AI Agents Work</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/presenter.css">
+</head>
+<body>
+  <header class="bar">
+    <p class="where"><span id="p-slide">Waiting for the presentation window</span><span class="build" id="p-build"></span></p>
+    <div class="clock">
+      <span class="timer" id="p-timer" aria-label="Time since start">00:00</span>
+      <button type="button" class="small" id="p-timer-reset">Reset timer</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="notes-pane" aria-labelledby="notes-h">
+      <h1 id="notes-h" class="pane-h">Notes</h1>
+      <div class="notes" id="p-notes">
+        <p class="empty">Open the presentation (index.html) in another window. This view follows it automatically.</p>
+      </div>
+    </section>
+
+    <aside class="side">
+      <p class="pane-h">Coming up</p>
+      <p class="next" id="p-next">&nbsp;</p>
+
+      <div class="nav">
+        <button type="button" class="big" data-cmd="prev" aria-label="Previous">Back</button>
+        <button type="button" class="big big--primary" data-cmd="next" aria-label="Next">Next</button>
+      </div>
+      <div class="nav nav--small">
+        <button type="button" class="small" data-cmd="restart">Restart</button>
+        <button type="button" class="small" data-cmd="blackout" id="p-black">Black screen</button>
+      </div>
+
+      <p class="pane-h">Slides</p>
+      <ol class="toc" id="p-toc"></ol>
+
+      <p class="tip">Keys work here too: arrows or Space to move, B for a black screen. Keep this window on your laptop and the presentation on the projector.</p>
+    </aside>
+  </main>
+
+  <script src="assets/js/sync.js" defer></script>
+  <script src="assets/js/presenter.js" defer></script>
+</body>
+</html>
